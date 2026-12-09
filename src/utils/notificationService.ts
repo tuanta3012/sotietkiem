@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { SavingsBook, BankInfo } from '../types';
 import { getBankById } from '../data/banks';
-import { formatShortVND } from './formatters';
+import { formatDateVN, formatShortVND } from './formatters';
 
 export interface UpcomingMaturityItem {
   book: SavingsBook;
@@ -243,12 +243,12 @@ export const scheduleMaturityNotifications = async (
           {
             daysBefore: 3,
             title: `⏰ Sắp đáo hạn sau 3 ngày: Sổ ${bankName}`,
-            body: `Sổ ${principalText}${ownerText} tại ${bankName} sẽ đáo hạn vào ${book.maturityDate}. Hãy tham khảo trước lãi suất mới!`,
+            body: `Sổ ${principalText}${ownerText} tại ${bankName} sẽ đáo hạn vào ${formatDateVN(book.maturityDate)}. Hãy tham khảo trước lãi suất mới!`,
           },
           {
             daysBefore: 1,
             title: `🔔 Ngày mai đáo hạn: Sổ ${bankName}`,
-            body: `Sổ ${principalText}${ownerText} sẽ đáo hạn vào ngày mai (${book.maturityDate}). Chuẩn bị phương án tái tục hoặc tất toán.`,
+            body: `Sổ ${principalText}${ownerText} sẽ đáo hạn vào ngày mai (${formatDateVN(book.maturityDate)}). Chuẩn bị phương án tái tục hoặc tất toán.`,
           },
           {
             daysBefore: 0,

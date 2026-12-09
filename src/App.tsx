@@ -55,7 +55,7 @@ import { useToast } from './context/ToastContext';
 import { clearLocalSyncQueue, readLocalSyncQueue } from './utils/localSyncQueue';
 import { mergeQueuedBooks } from './utils/syncMutationMerge';
 import { scheduleMaturityNotifications } from './utils/notificationService';
-import { getVietnamDateISO } from './utils/date';
+import { formatVietnamDateTime, getVietnamDateISO } from './utils/date';
 
 // Chuyển hai component có kích thước lớn và chứa biểu đồ thành dạng lazy load
 const MobilizationOptimizer = React.lazy(() =>
@@ -1381,7 +1381,7 @@ export default function App() {
         if (clearLocalSyncQueue(queuedMutations)) {
           localStorage.removeItem('savings_master_restore_required');
         }
-        const nowStr = new Date().toLocaleString('vi-VN');
+        const nowStr = formatVietnamDateTime();
         setSettings((prev) => ({ ...prev, lastSyncTime: nowStr }));
         await consumeWorkspaceRelay(conflictHub.relayAssignment, conflictUser.email);
 

@@ -13,7 +13,7 @@ import { SavingsBook, AnnualInterestRecord, BalanceGrowthRecord, SettlementAdjus
 import { getDaysBetween, getAdjustedMaturityDate } from './calculator';
 import { getOwnerLabel, getCustomOwnerNames } from './formatters';
 import { isUsingSampleData, loadStaticHistoryFromStorage } from '../data/historicalGrowth';
-import { getVietnamDateISO } from './date';
+import { getVietnamDateISO, getVietnamYear } from './date';
 
 export interface RawSheetRow {
   bank: string;
@@ -428,10 +428,7 @@ export function translateDateFromSheet(val: any): string | null {
   // 1. Handle JavaScript Date objects (e.g. from XLSX cellDates)
   if (val instanceof Date) {
     if (isNaN(val.getTime())) return null;
-    const y = val.getFullYear();
-    const m = String(val.getMonth() + 1).padStart(2, '0');
-    const d = String(val.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+    return getVietnamDateISO(val);
   }
 
   // 2. Handle Excel / Google Sheets Serial Numbers (both numeric 45941 or string "45941")
@@ -485,11 +482,7 @@ export function translateDateFromSheet(val: any): string | null {
   // 5. Fallback for standard date string representations (e.g., "Wed Aug 22 2025...")
   const parsedTime = Date.parse(str);
   if (!isNaN(parsedTime)) {
-    const dObj = new Date(parsedTime);
-    const y = dObj.getFullYear();
-    const m = String(dObj.getMonth() + 1).padStart(2, '0');
-    const d = String(dObj.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+    return getVietnamDateISO(new Date(parsedTime));
   }
 
   return null;
@@ -620,7 +613,7 @@ export function translateBooksToSheetMatrix(
 
   const effectiveSettlements: SettlementAdjustment[] = deduplicateSettlementAdjustments(settlements || []);
 
-  const currentYear = new Date().getFullYear();
+  const currentYear = getVietnamYear();
   let annuals: AnnualInterestRecord[] = [];
   let balances: BalanceGrowthRecord[] = [];
 

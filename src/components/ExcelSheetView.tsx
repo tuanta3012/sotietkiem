@@ -16,6 +16,7 @@ import { getDaysBetween, getAdjustedMaturityDate, calculateMaturityDate } from '
 import { getBankTagForBook } from '../utils/dataTranslator';
 import { parseExcelFile } from '../utils/excelParser';
 import { CustomSelect } from './CustomSelect';
+import { DatePickerVN } from './DatePickerVN';
 import { 
   FileSpreadsheet, 
   TrendingUp, 
@@ -1265,11 +1266,10 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
                             <label className="text-[10px] font-bold text-slate-600 uppercase block mb-0.5">
                               Ngày bắt đầu kỳ mới:
                             </label>
-                            <input
-                              type="date"
+                            <DatePickerVN
                               value={newRolloverStartDate}
-                              onChange={(e) => setNewRolloverStartDate(e.target.value)}
-                              className="w-full px-2 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 focus:ring-1 focus:ring-teal-500 focus:outline-none"
+                              onChange={setNewRolloverStartDate}
+                              className="w-full"
                             />
                           </div>
 

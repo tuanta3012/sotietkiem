@@ -14,7 +14,7 @@ import { getSortedBanksByUsage } from '../data/banks';
 import { clearStaticHistoryFromStorage } from '../data/historicalGrowth';
 import { recordSyncAuditLog } from '../utils/syncAuditLog';
 import { useConfirmDialog } from '../context/ConfirmDialogContext';
-import { getVietnamDateISO } from '../utils/date';
+import { getVietnamDateISO, getVietnamYear } from '../utils/date';
 import {
   clearLocalSyncQueue,
   queueNewBookForDrive,
@@ -239,7 +239,7 @@ export function useSavingsBooks({ currentRole, onShowSyncStatus }: UseSavingsBoo
       const isEarly = extra?.isEarlySettled ?? false;
       const rawSettlementDate = extra?.settlementDate || getVietnamDateISO();
       const settlementDate = normalizeDateToISO(rawSettlementDate) || rawSettlementDate;
-      const settlementYear = parseInt(settlementDate.slice(0, 4), 10) || new Date().getFullYear();
+      const settlementYear = parseInt(settlementDate.slice(0, 4), 10) || getVietnamYear();
       const daysTotal = Math.max(1, getDaysBetween(bookToSettle.startDate, bookToSettle.maturityDate));
       const expectedTermInterest =
         bookToSettle.expectedTermInterest ??
@@ -357,7 +357,7 @@ export function useSavingsBooks({ currentRole, onShowSyncStatus }: UseSavingsBoo
 
       const rawSettlementDate = rolloverConfig.newStartDate;
       const settlementDate = normalizeDateToISO(rawSettlementDate) || rawSettlementDate;
-      const settlementYear = parseInt(settlementDate.slice(0, 4), 10) || new Date().getFullYear();
+      const settlementYear = parseInt(settlementDate.slice(0, 4), 10) || getVietnamYear();
       const daysTotal = Math.max(1, getDaysBetween(oldBook.startDate, oldBook.maturityDate));
       const expectedTermInterest =
         oldBook.expectedTermInterest ??

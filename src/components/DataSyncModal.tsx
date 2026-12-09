@@ -27,7 +27,7 @@ import { exportSavingsBooksToExcel, parseExcelFile } from '../utils/excelParser'
 import { Capacitor } from '@capacitor/core';
 import { getDynamicAnnualInterestHistory, getDynamicBalanceGrowthHistory, clearStaticHistoryFromStorage } from '../data/historicalGrowth';
 import { formatVND } from '../utils/formatters';
-import { getVietnamDateISO } from '../utils/date';
+import { formatVietnamDate, formatVietnamDateTime, getVietnamDateISO } from '../utils/date';
 
 import {
   initGoogleAuth,
@@ -430,7 +430,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
       if (onTriggerManualSync) {
         setSyncStatusStep('Đang tải dữ liệu và cập nhật 2 chiều với Google Drive...');
         await onTriggerManualSync();
-        const nowStr = new Date().toLocaleString('vi-VN');
+        const nowStr = formatVietnamDateTime();
         setLastSyncTime(nowStr);
         setGoogleSyncMessage(`✅ Đã hoàn tất đồng bộ thủ công 2 chiều thành công (${nowStr})!`);
       }
@@ -537,7 +537,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
         file.mimeType,
         signedInEmail
       );
-      const nowStr = new Date().toLocaleString('vi-VN');
+      const nowStr = formatVietnamDateTime();
 
       if (parseResult.success && parseResult.books.length > 0) {
         const remoteMaster = verifiedMaster;
@@ -714,7 +714,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
                 workspaceOwnerEmail: workspaceMaster.adminEmail,
                 members: workspaceMaster.members,
               });
-              const nowStr = new Date().toLocaleString('vi-VN');
+              const nowStr = formatVietnamDateTime();
               if (onFinishFileSwitch) {
                 onFinishFileSwitch(
                   parseResult.books,
@@ -805,7 +805,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
       setSelectedFileName(created.name);
       setSheetUrl(created.webViewLink);
       setShowCreateFileDialog(false);
-      const nowStr = new Date().toLocaleString('vi-VN');
+      const nowStr = formatVietnamDateTime();
       setLastSyncTime(nowStr);
       const initialMember: WorkspaceMember = {
         id: `owner-${Date.now()}`,
@@ -956,7 +956,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
     setLastSyncTime(null);
     setShowClearConfirm(false);
     setIsChoosingDifferentFile(false);
-    const nowStr = new Date().toLocaleString('vi-VN');
+    const nowStr = formatVietnamDateTime();
     setGoogleSyncMessage(
       permissionFailures.length
         ? `Đã hủy liên kết thành công. Chưa thu hồi được quyền Drive của: ${permissionFailures.join(', ')}.`
@@ -1132,7 +1132,7 @@ export const DataSyncModal: React.FC<DataSyncModalProps> = ({
                                       {file.name}
                                     </div>
                                     <div className="text-[10px] text-slate-500">
-                                      {file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString('vi-VN') : ''}
+                                      {file.modifiedTime ? formatVietnamDate(file.modifiedTime) : ''}
                                     </div>
                                   </div>
                                 </div>

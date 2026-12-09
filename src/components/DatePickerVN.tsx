@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Calendar, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { formatDateVN } from '../utils/formatters';
+import { getVietnamDateISO } from '../utils/date';
 import { CustomSelect } from './CustomSelect';
 
 interface DatePickerVNProps {
@@ -44,11 +45,11 @@ export const DatePickerVN: React.FC<DatePickerVNProps> = ({
   // Parse current value
   const parsed = React.useMemo(() => {
     if (!value || value.length < 10) {
-      const now = new Date();
+      const [year, month, day] = getVietnamDateISO().split('-').map(Number);
       return {
-        year: now.getFullYear(),
-        month: now.getMonth() + 1,
-        day: now.getDate(),
+        year,
+        month,
+        day,
       };
     }
     const [y, m, d] = value.split('-').map(Number);
@@ -114,13 +115,11 @@ export const DatePickerVN: React.FC<DatePickerVNProps> = ({
   };
 
   const setToday = () => {
-    const now = new Date();
-    const y = now.getFullYear();
-    const m = String(now.getMonth() + 1).padStart(2, '0');
-    const d = String(now.getDate()).padStart(2, '0');
-    onChange(`${y}-${m}-${d}`);
-    setViewYear(now.getFullYear());
-    setViewMonth(now.getMonth() + 1);
+    const today = getVietnamDateISO();
+    const [year, month] = today.split('-').map(Number);
+    onChange(today);
+    setViewYear(year);
+    setViewMonth(month);
     setIsOpen(false);
   };
 
@@ -150,7 +149,7 @@ export const DatePickerVN: React.FC<DatePickerVNProps> = ({
         <div className="flex items-center space-x-2 min-w-0">
           <Calendar className="w-4 h-4 text-emerald-600 shrink-0" />
           <span className="font-mono text-xs font-bold text-slate-900 tracking-wide truncate">
-            {formatDateVN(value, false)}
+            {formatDateVN(value)}
           </span>
         </div>
         <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60 shrink-0">

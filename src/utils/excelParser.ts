@@ -14,6 +14,7 @@ import { saveStaticHistoryToStorage } from '../data/historicalGrowth';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { formatVietnamDateTime } from './date';
 
 // Helper tải động module XLSX khi cần và cache lại để tối ưu dung lượng bundle ban đầu
 let xlsxModule: typeof import('xlsx') | null = null;
@@ -809,7 +810,7 @@ export async function buildSavingsWorkbook(
     ['__METADATA_JSON__', JSON.stringify(configPayload)],
     ['Vault Name', metadata?.vaultName || 'Sổ Tiết Kiệm'],
     ['Schema Version', 2],
-    ['Last Updated', new Date().toLocaleString('vi-VN')],
+    ['Last Updated', formatVietnamDateTime()],
     ...(metadata?.adminEmail ? [['Admin Email', metadata.adminEmail] as [string, string]] : []),
   ];
 

@@ -24,6 +24,7 @@ import {
 } from '../utils/calculator';
 import { getBankTagForBook } from '../utils/dataTranslator';
 import { CustomSelect } from './CustomSelect';
+import { DatePickerVN } from './DatePickerVN';
 
 interface BookDetailModalProps {
   book: SavingsBook | null;
@@ -630,24 +631,21 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
                     <div className="grid grid-cols-2 gap-2 text-[11px]">
                       <div>
                         <span className="block font-bold text-slate-500 uppercase text-[10px]">Ngày bắt đầu:</span>
-                        <input
-                          type="date"
+                        <DatePickerVN
                           value={newStartDate}
-                          onChange={(e) => {
-                            const val = e.target.value;
+                          onChange={(val) => {
                             setNewStartDate(val);
                             setNewMaturityDate(calculateNewMaturityDate(val, newTermMonths));
                           }}
-                          className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-teal-500"
+                          className="w-full"
                         />
                       </div>
                       <div>
                         <span className="block font-bold text-slate-500 uppercase text-[10px]">Ngày đáo hạn mới:</span>
-                        <input
-                          type="date"
+                        <DatePickerVN
                           value={newMaturityDate}
-                          onChange={(e) => setNewMaturityDate(e.target.value)}
-                          className="w-full px-2 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-1 focus:ring-teal-500 font-mono text-slate-800"
+                          onChange={setNewMaturityDate}
+                          className="w-full"
                         />
                       </div>
                     </div>

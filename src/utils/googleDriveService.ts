@@ -13,6 +13,7 @@ import {
   signInWithCredential,
 } from 'firebase/auth';
 import { Capacitor } from '@capacitor/core';
+import { formatVietnamDateTime, getVietnamYear } from './date';
 import { Preferences } from '@capacitor/preferences';
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import { getAuthSecureItem, setAuthSecureItem, removeSecureItem } from './secureStorage';
@@ -2457,7 +2458,7 @@ export async function updateRealGoogleDriveFile(
       return true;
     } else {
       // Binary Excel (.xlsx) file on Google Drive
-      const currentYear = new Date().getFullYear();
+      const currentYear = getVietnamYear();
       const annualInterestList = getDynamicAnnualInterestHistory(books, settlements).filter(
         (r) => r.year <= currentYear
       );
@@ -2896,24 +2897,9 @@ export function applyMasterStateToSettings(
  * Helper to get current Vietnam time formatted nicely for human reading in JSON
  */
 export function formatIsoToVietnamTime(isoStr?: string): string {
-  try {
-    const d = isoStr ? new Date(isoStr) : new Date();
-    if (isNaN(d.getTime())) return isoStr || '';
-    return (
-      d.toLocaleString('vi-VN', {
-        timeZone: 'Asia/Ho_Chi_Minh',
-        hour12: false,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      }) + ' (GMT+7)'
-    );
-  } catch {
-    return (isoStr ? new Date(isoStr) : new Date()).toLocaleString('vi-VN') + ' (GMT+7)';
-  }
+  const date = isoStr ? new Date(isoStr) : new Date();
+  if (Number.isNaN(date.getTime())) return isoStr || '';
+  return `${formatVietnamDateTime(date)} (GMT+7)`;
 }
 
 const LOCAL_MASTER_STATE_KEY = 'master_sync_state_local_v2';

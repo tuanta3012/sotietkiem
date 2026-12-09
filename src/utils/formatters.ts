@@ -143,7 +143,7 @@ export function formatShortVND(amount: number, hideAmount: boolean = false): str
   return `${sign}${VN_NUMBER_FORMATTER_0DEC.format(abs)} đ`;
 }
 
-export function formatDateVN(dateStr: string, padZeros: boolean = false): string {
+export function formatDateVN(dateStr: string, padZeros: boolean = true): string {
   if (!dateStr) return '';
   try {
     const [year, month, day] = dateStr.split('-').map(Number);

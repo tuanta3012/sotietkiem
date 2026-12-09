@@ -27,6 +27,7 @@ import {
 } from '../utils/googleDriveService';
 import { buildSavingsDataAuditDiff, recordSyncAuditLog } from '../utils/syncAuditLog';
 import { resolveUserRole } from '../utils/roleHelper';
+import { formatVietnamDateTime } from '../utils/date';
 
 import { clearStaticHistoryFromStorage } from '../data/historicalGrowth';
 import {
@@ -279,7 +280,7 @@ export function useDriveSync({
         setSettlementAdjustments(adjsToKeep);
       }
 
-      const nowStr = new Date().toLocaleString('vi-VN');
+      const nowStr = formatVietnamDateTime();
       setSettings((prev) => ({
         ...prev,
         googleSheetUrl: effectiveUrl || '',
@@ -677,7 +678,7 @@ export function useDriveSync({
               return mergedBooks;
             });
 
-            const nowStr = new Date().toLocaleString('vi-VN');
+            const nowStr = formatVietnamDateTime();
             setSettings((prev) => {
               const shouldUpdateName = fetchedName && fetchedName !== prev.googleSheetName;
               if (!shouldUpdateName && prev.lastSyncTime === nowStr) {
@@ -1013,7 +1014,7 @@ export function useDriveSync({
           clearLocalSyncQueue(queuedMutations);
           localStorage.removeItem('savings_master_restore_required');
           lastLocalPushTimeRef.current = Date.now();
-          const nowStr = new Date().toLocaleString('vi-VN');
+          const nowStr = formatVietnamDateTime();
           setSettings((prev) => ({ ...prev, lastSyncTime: nowStr }));
           await touchMasterSyncStateOnDrive(
             token,
@@ -1194,7 +1195,7 @@ export function useDriveSync({
                     setBooks(mergedBooks);
                     localStorage.setItem('savings_books_v3', JSON.stringify(mergedBooks));
                   }
-                  const nowStr = new Date().toLocaleString('vi-VN');
+                  const nowStr = formatVietnamDateTime();
                   setSettings((prev) => ({
                     ...prev,
                     googleSheetUrl: link,

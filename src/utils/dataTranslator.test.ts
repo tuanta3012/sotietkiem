@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { SavingsBook } from '../types';
-import { sortAndReindexBooks } from './dataTranslator';
+import { sortAndReindexBooks, translateDateFromSheet } from './dataTranslator';
+
+describe('translateDateFromSheet', () => {
+  it('normalizes Date values using Vietnam calendar time', () => {
+    expect(translateDateFromSheet(new Date('2026-10-30T17:00:00.000Z'))).toBe('2026-10-31');
+  });
+});
 
 const makeBook = (overrides: Partial<SavingsBook> = {}): SavingsBook => ({
   id: 'book-shared-code',

@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { FileOpener } from '@capacitor-community/file-opener';
 import { Share } from '@capacitor/share';
+import { formatVietnamDate } from '../utils/date';
 
 export interface AppUpdateInfo {
   version: string;
@@ -268,7 +269,7 @@ export const AppUpdateModal: React.FC<AppUpdateModalProps> = ({
                 {updateInfo.releaseDate && (
                   <span className="flex items-center space-x-1 text-[10px] text-slate-500">
                     <Calendar className="w-3 h-3" />
-                    <span>{updateInfo.releaseDate}</span>
+                    <span>{formatVietnamDate(updateInfo.releaseDate) || updateInfo.releaseDate}</span>
                   </span>
                 )}
               </div>

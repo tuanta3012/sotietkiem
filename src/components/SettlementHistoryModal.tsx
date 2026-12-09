@@ -4,6 +4,7 @@ import { SettlementAdjustment, AppSettings } from '../types';
 import { formatMillionVND, formatDateVN } from '../utils/formatters';
 import { deduplicateSettlementAdjustments } from '../utils/dataTranslator';
 import { useConfirmDialog } from '../context/ConfirmDialogContext';
+import { getVietnamYear } from '../utils/date';
 
 interface SettlementHistoryModalProps {
   isOpen: boolean;
@@ -122,7 +123,7 @@ export const SettlementHistoryModal: React.FC<SettlementHistoryModalProps> = ({
 
                   {(() => {
                     const isEarly = adj.settlementType === 'early';
-                    const settleYear = adj.settlementYear || (adj.settlementDate ? parseInt(adj.settlementDate.slice(0, 4), 10) : new Date().getFullYear());
+                    const settleYear = adj.settlementYear || (adj.settlementDate ? parseInt(adj.settlementDate.slice(0, 4), 10) : getVietnamYear());
                     const maturityYear = adj.originalMaturityYear || settleYear;
                     const expectedInterest = adj.expectedTermInterest || (adj.lostInterestVND ? adj.actualInterestVND + adj.lostInterestVND : undefined);
 

@@ -7,6 +7,7 @@
 import type { AuditDevice, SavingsBook, SettlementAdjustment } from '../types';
 import { Capacitor } from '@capacitor/core';
 import { CURRENT_APP_VERSION } from '../version';
+import { formatVietnamDateTime } from './date';
 
 export interface SyncAuditLogEntry {
   id: string;
@@ -514,15 +515,7 @@ export function getSyncAuditLogs(): SyncAuditLogEntry[] {
 export function recordSyncAuditLog(
   entry: Omit<SyncAuditLogEntry, 'id' | 'timestamp' | 'timeStr'>
 ): SyncAuditLogEntry {
-  const now = new Date();
-  const timeStr = now.toLocaleString('vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  const timeStr = formatVietnamDateTime();
 
   const session = getActiveSyncAuditSession();
   const device = getSyncAuditDevice();
@@ -642,7 +635,7 @@ export function formatAuditLogsAsText(customLogs?: SyncAuditLogEntry[]): string 
   }
 
   let text = `NHẬT KÝ KIỂM TOÁN ĐỒNG BỘ VÀ GIÁM SÁT HỆ THỐNG (TỔNG CỘNG: ${logs.length} BẢN GHI)\r\n`;
-  text += `Thời gian xuất báo cáo: ${new Date().toLocaleString('vi-VN')}\r\n`;
+  text += `Thời gian xuất báo cáo: ${formatVietnamDateTime()}\r\n`;
   text += `================================================================================\r\n\r\n`;
 
   logs.forEach((log, idx) => {

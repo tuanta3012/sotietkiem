@@ -1,5 +1,6 @@
 import { AnnualInterestRecord, BalanceGrowthRecord, SavingsBook, SettlementAdjustment } from '../types';
 import { deduplicateSettlementAdjustments } from '../utils/dataTranslator';
+import { getVietnamYear } from '../utils/date';
 
 // Dữ liệu lịch sử mặc định (trống khi khởi tạo)
 export const DEFAULT_HISTORICAL_ANNUALS: AnnualInterestRecord[] = [];
@@ -24,7 +25,7 @@ export function saveStaticHistoryToStorage(
   balances: BalanceGrowthRecord[] = []
 ): void {
   try {
-    const currentYear = new Date().getFullYear();
+    const currentYear = getVietnamYear();
     const staticAnnuals = annuals.filter(a => a.year <= currentYear);
     const staticBalances = balances.filter(b => b.year < currentYear);
 
@@ -137,7 +138,7 @@ export function getDynamicAnnualInterestHistory(
   settlements: SettlementAdjustment[] = [],
   customStaticAnnuals?: AnnualInterestRecord[]
 ): AnnualInterestRecord[] {
-  const currentYear = new Date().getFullYear(); // e.g. 2026
+  const currentYear = getVietnamYear(); // e.g. 2026
   const nextYear = currentYear + 1; // e.g. 2027
   const safeSettlements = deduplicateSettlementAdjustments(settlements || []);
 
@@ -292,7 +293,7 @@ export function getDynamicBalanceGrowthHistory(
   _settlements: SettlementAdjustment[] = [],
   customStaticBalances?: BalanceGrowthRecord[]
 ): BalanceGrowthRecord[] {
-  const currentYear = new Date().getFullYear();
+  const currentYear = getVietnamYear();
 
   let staticBalances: BalanceGrowthRecord[] = [];
   if (customStaticBalances && customStaticBalances.length > 0) {

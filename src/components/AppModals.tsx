@@ -34,6 +34,7 @@ import {
 import { WorkspaceMember } from '../types';
 import { resolveUserRole } from '../utils/roleHelper';
 import { publishWorkspaceFileToMembers } from '../utils/workspaceShareRelay';
+import { formatVietnamDateTime, getVietnamDateISO } from '../utils/date';
 
 // Lazy load modal nặng DataSyncModal (~83KB)
 const DataSyncModal = React.lazy(() =>
@@ -379,9 +380,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
     try {
       onSetIsSyncingDrive(true);
       onSetSyncDriveStatus('Đang khởi tạo file liên kết mới trên Google Drive...');
-      const fileName = `So_Tiet_Kiem_Gia_Dinh_Recovery_${new Date()
-        .toLocaleDateString('vi-VN')
-        .replace(/\//g, '-')}`;
+      const fileName = `So_Tiet_Kiem_Gia_Dinh_Recovery_${getVietnamDateISO()}`;
       const newFileRes = await createRealGoogleDriveFile(token, fileName, books, settlementAdjustments);
 
       if (newFileRes?.id) {
@@ -390,7 +389,7 @@ export const AppModals: React.FC<AppModalsProps> = ({
           ...prev,
           googleSheetUrl: fileUrl,
           googleSheetName: newFileRes.name || fileName,
-          lastSyncTime: new Date().toLocaleString('vi-VN'),
+          lastSyncTime: formatVietnamDateTime(),
         }));
         setExplicitlyUnlinked(false);
         onSetSyncDriveStatus('✅ Đã tạo file mới và khôi phục đồng bộ Google Drive thành công!');

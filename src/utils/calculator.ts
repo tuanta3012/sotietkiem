@@ -1,16 +1,16 @@
 import { BankInfo, MobilizationItemAnalysis, SavingsBook } from '../types';
 import { getBankById } from '../data/banks';
+import { formatDateVN } from './formatters';
 
 /**
  * Tính số ngày giữa 2 ngày (YYYY-MM-DD)
  */
 export function getDaysBetween(startDateStr: string, endDateStr: string): number {
-  const start = new Date(startDateStr);
-  const end = new Date(endDateStr);
-  // Set to noon to avoid daylight saving or timezone shifts
-  start.setHours(12, 0, 0, 0);
-  end.setHours(12, 0, 0, 0);
-  const diffMs = end.getTime() - start.getTime();
+  const [startYear, startMonth, startDay] = startDateStr.split('-').map(Number);
+  const [endYear, endMonth, endDay] = endDateStr.split('-').map(Number);
+  const start = Date.UTC(startYear, startMonth - 1, startDay);
+  const end = Date.UTC(endYear, endMonth - 1, endDay);
+  const diffMs = end - start;
   return Math.round(diffMs / (1000 * 60 * 60 * 24));
 }
 
@@ -212,7 +212,7 @@ export function analyzeBookMobilization(
     const totalCash = projectedBook.principal + fullTermInterest;
     let reason = 'Sổ đã đến ngày đáo hạn. Rút trọn vẹn 100% gốc và lãi kỳ hạn, không bị thiệt hại đồng nào.';
     if (cycleIndex > 0) {
-      reason = `Sổ đã tự động tái tục ${cycleIndex} kỳ gối đầu và vừa đáo hạn đúng mốc (${projectedBook.maturityDate}). Rút trọn 100% gốc gộp (${Math.round(projectedBook.principal).toLocaleString('vi-VN')} đ) + lãi 0đ phí!`;
+      reason = `Sổ đã tự động tái tục ${cycleIndex} kỳ gối đầu và vừa đáo hạn đúng mốc (${formatDateVN(projectedBook.maturityDate)}). Rút trọn 100% gốc gộp (${Math.round(projectedBook.principal).toLocaleString('vi-VN')} đ) + lãi 0đ phí!`;
     }
 
     return {
@@ -278,7 +278,7 @@ export function analyzeBookMobilization(
 
   if (netBenefitOfPledge > 0) {
     recommendedAction = 'PLEDGE';
-    recommendationReason = `NÊN VAY THẾ CHẤP${cyclePrefix}: Sổ chỉ còn ${daysRemaining} ngày là tất toán (${projectedBook.maturityDate}). Tiền lãi tiết kiệm cuối kỳ đủ bù đắp hoàn toàn chi phí lãi vay (${loanRate}%), mang lại chênh lệch dương +${Math.round(netBenefitOfPledge).toLocaleString('vi-VN')} đ so với rút sớm.`;
+    recommendationReason = `NÊN VAY THẾ CHẤP${cyclePrefix}: Sổ chỉ còn ${daysRemaining} ngày là tất toán (${formatDateVN(projectedBook.maturityDate)}). Tiền lãi tiết kiệm cuối kỳ đủ bù đắp hoàn toàn chi phí lãi vay (${loanRate}%), mang lại chênh lệch dương +${Math.round(netBenefitOfPledge).toLocaleString('vi-VN')} đ so với rút sớm.`;
   } else {
     recommendedAction = 'EARLY_BREAK';
     recommendationReason = `NÊN TẤT TOÁN TRƯỚC HẠN${cyclePrefix}: Sổ mới ở đầu chu kỳ (mới qua ${safeDaysPassed} ngày), còn tận ${daysRemaining} ngày nữa mới đáo hạn. Chi phí phạt rút sớm rất nhỏ (${Math.round(lossFromEarlySettlement).toLocaleString('vi-VN')} đ), tiết kiệm hơn nhiều so với việc phải gánh lãi vay thế chấp trong ${daysRemaining} ngày (${Math.round(loanInterestCost).toLocaleString('vi-VN')} đ).`;
@@ -519,6 +519,7 @@ export function findOptimalDayInMonth(
     const maturedAnalyses = plan.allAnalyses.filter((a) => a.isMatured);
     const freeMaturedCash = maturedAnalyses.reduce((sum, a) => sum + a.cashFromEarlySettlement, 0);
     const maturedBooksCount = maturedAnalyses.length;
+    const dateVN = `${String(d).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
 
     const pledgeItems = plan.selectedItems.filter((i) => i.optimalAction === 'PLEDGE');
     const earlyBreakItems = plan.selectedItems.filter((i) => i.optimalAction === 'EARLY_BREAK');
@@ -527,13 +528,13 @@ export function findOptimalDayInMonth(
 
     let rationale = '';
     if (plan.optimalTotalCost === 0 && maturedBooksCount > 0) {
-      rationale = `Tại ngày ${d}/${month}/${year} (${dayOfWeekLabel}), có ${maturedBooksCount} sổ đáo hạn đúng mốc mang lại ${Math.round(freeMaturedCash / 1_000_000).toLocaleString('vi-VN')} Tr tiền mặt tự do, chi phí huy động hoàn toàn 0 đồng.`;
+      rationale = `Tại ngày ${dateVN} (${dayOfWeekLabel}), có ${maturedBooksCount} sổ đáo hạn đúng mốc mang lại ${Math.round(freeMaturedCash / 1_000_000).toLocaleString('vi-VN')} Tr tiền mặt tự do, chi phí huy động hoàn toàn 0 đồng.`;
     } else if (pledgeItems.length > 0 && earlyBreakItems.length === 0) {
-      rationale = `Tại ngày ${d}/${month}/${year}, tối ưu bằng cách vay thế chấp ${pledgeItems.length} sổ gần ngày đáo hạn để bảo toàn lãi gốc, chi phí lãi vay chỉ ${Math.round(optimalLoanInterestCost / 1_000_000).toLocaleString('vi-VN')} Tr.`;
+      rationale = `Tại ngày ${dateVN}, tối ưu bằng cách vay thế chấp ${pledgeItems.length} sổ gần ngày đáo hạn để bảo toàn lãi gốc, chi phí lãi vay chỉ ${Math.round(optimalLoanInterestCost / 1_000_000).toLocaleString('vi-VN')} Tr.`;
     } else if (pledgeItems.length > 0 && earlyBreakItems.length > 0) {
-      rationale = `Tại ngày ${d}/${month}/${year}, phương án lai kết hợp vay ${pledgeItems.length} sổ sắp đến hạn và rút sớm ${earlyBreakItems.length} sổ mới gửi để đạt chi phí thấp nhất.`;
+      rationale = `Tại ngày ${dateVN}, phương án lai kết hợp vay ${pledgeItems.length} sổ sắp đến hạn và rút sớm ${earlyBreakItems.length} sổ mới gửi để đạt chi phí thấp nhất.`;
     } else {
-      rationale = `Tại ngày ${d}/${month}/${year}, rút sớm các sổ mới gửi với chi phí mất lãi không đáng kể (${Math.round(plan.optimalTotalCost / 1_000_000).toLocaleString('vi-VN')} Tr).`;
+      rationale = `Tại ngày ${dateVN}, rút sớm các sổ mới gửi với chi phí mất lãi không đáng kể (${Math.round(plan.optimalTotalCost / 1_000_000).toLocaleString('vi-VN')} Tr).`;
     }
 
     allDays.push({

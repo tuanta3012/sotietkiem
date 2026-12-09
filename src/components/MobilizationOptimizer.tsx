@@ -1411,7 +1411,7 @@ export const MobilizationOptimizer: React.FC<MobilizationOptimizerProps> = ({
                             {optimalAction === 'EARLY_BREAK' ? 'Ngày gửi' : 'Ngày đáo hạn'}
                           </span>
                           <span className="text-sm sm:text-base md:text-lg font-bold text-slate-900 tracking-tight font-mono block truncate">
-                            {formatDateVN(optimalAction === 'EARLY_BREAK' ? startDateStr : maturityDateStr, false)}
+                            {formatDateVN(optimalAction === 'EARLY_BREAK' ? startDateStr : maturityDateStr)}
                           </span>
                           <div className="flex justify-end mt-0.5">
                             {optimalAction === 'EARLY_BREAK' ? (
@@ -1775,7 +1775,7 @@ export const MobilizationOptimizer: React.FC<MobilizationOptimizerProps> = ({
                                       {optimalAction === 'EARLY_BREAK' ? 'Ngày gửi' : 'Ngày đáo hạn'}
                                     </span>
                                     <span className="text-sm sm:text-base md:text-lg font-bold text-slate-900 tracking-tight font-mono block truncate">
-                                      {formatDateVN(optimalAction === 'EARLY_BREAK' ? startDateStr : maturityDateStr, false)}
+                                      {formatDateVN(optimalAction === 'EARLY_BREAK' ? startDateStr : maturityDateStr)}
                                     </span>
                                     <div className="flex justify-end mt-0.5">
                                       {optimalAction === 'EARLY_BREAK' ? (
