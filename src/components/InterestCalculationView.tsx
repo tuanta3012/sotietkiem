@@ -960,7 +960,9 @@ export const InterestCalculationView: React.FC<InterestCalculationViewProps> = (
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-800 flex items-center">
               <Coins className="w-3.5 h-3.5 mr-1.5 text-amber-600" />
-              Lãi Thực Nhận Hàng Năm (2022 - 2026)
+              {dynamicAnnualInterest.length > 0
+                ? `Lãi Thực Nhận Hàng Năm (${dynamicAnnualInterest[0].year} - ${dynamicAnnualInterest[dynamicAnnualInterest.length - 1].year})`
+                : 'Lãi Thực Nhận Hàng Năm'}
             </span>
             <span className="text-[10px] text-slate-400">Đơn vị: Triệu VNĐ</span>
           </div>
@@ -985,7 +987,9 @@ export const InterestCalculationView: React.FC<InterestCalculationViewProps> = (
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-800 flex items-center">
               <TrendingUp className="w-3.5 h-3.5 mr-1.5 text-indigo-600" />
-              Số Dư Tiền Gửi Cuối Năm (2019 - 2026)
+              {dynamicBalanceGrowth.length > 0
+                ? `Số Dư Tiền Gửi Cuối Năm (${dynamicBalanceGrowth[0].year} - ${dynamicBalanceGrowth[dynamicBalanceGrowth.length - 1].year})`
+                : 'Số Dư Tiền Gửi Cuối Năm'}
             </span>
             <span className="text-[10px] text-slate-400">Đơn vị: Triệu VNĐ</span>
           </div>

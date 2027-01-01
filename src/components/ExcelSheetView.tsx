@@ -14,6 +14,7 @@ import {
 } from '../utils/formatters';
 import { getDaysBetween, getAdjustedMaturityDate, calculateMaturityDate } from '../utils/calculator';
 import { getBankTagForBook } from '../utils/dataTranslator';
+import { getVietnamYear } from '../utils/date';
 import { parseExcelFile } from '../utils/excelParser';
 import { CustomSelect } from './CustomSelect';
 import { DatePickerVN } from './DatePickerVN';
@@ -344,6 +345,11 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
     if (booksWithMetrics.length === 0) return null;
     return [...booksWithMetrics].sort((a, b) => b.interestRate - a.interestRate)[0];
   }, [booksWithMetrics]);
+
+  const currentYear = useMemo(() => {
+    const parsedYear = parseInt((currentDateStr || '').slice(0, 4), 10);
+    return !isNaN(parsedYear) && parsedYear >= 2000 ? parsedYear : getVietnamYear();
+  }, [currentDateStr]);
 
   // Dynamic history records synchronized in real-time with current active books & settlements
   const dynamicAnnualInterest = useMemo(
@@ -829,10 +835,10 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700">
                     {dynamicAnnualInterest.map((row) => {
-                      const isProvisional = row.year >= 2027;
+                      const isProvisional = row.year >= currentYear;
 
                       return (
-                        <tr key={row.year} className={`hover:bg-slate-50 ${row.year >= 2026 ? 'bg-amber-50/60 font-semibold' : ''}`}>
+                        <tr key={row.year} className={`hover:bg-slate-50 ${isProvisional ? 'bg-amber-50/60 font-semibold' : ''}`}>
                           <td className="py-2 px-2.5 sm:px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
                             {isProvisional ? (
                               <div className="flex items-center space-x-1.5 whitespace-nowrap">
@@ -845,7 +851,7 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
                               row.year
                             )}
                           </td>
-                          <td className={`py-2 px-2.5 sm:px-3 text-right font-mono font-bold whitespace-nowrap ${row.year >= 2026 ? 'text-amber-800' : 'text-emerald-700'}`}>
+                          <td className={`py-2 px-2.5 sm:px-3 text-right font-mono font-bold whitespace-nowrap ${isProvisional ? 'text-amber-800' : 'text-emerald-700'}`}>
                             {settings.privacyMode ? '••••••' : row.interestEarnedMillion.toLocaleString('vi-VN')}
                           </td>
                         </tr>
@@ -878,14 +884,14 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-slate-700">
                     {dynamicBalanceGrowth.map((row) => {
-                      const isCurrentYear = row.year === 2026;
+                      const isCurrentYear = row.year >= currentYear;
 
                       return (
                         <tr key={row.year} className={`hover:bg-slate-50 ${isCurrentYear ? 'bg-indigo-50/60 font-semibold' : ''}`}>
                           <td className="py-2 px-2 sm:px-3 font-mono font-bold text-slate-900 whitespace-nowrap">
                             {isCurrentYear ? (
                               <div className="flex items-center space-x-1 sm:space-x-1.5 whitespace-nowrap">
-                                <span>2026</span>
+                                <span>{row.year}</span>
                                 <span className="text-[9px] sm:text-[10px] text-emerald-900 bg-emerald-100 px-1 sm:px-1.5 py-0.5 rounded font-normal whitespace-nowrap shrink-0 inline-block">
                                   Tạm tính
                                 </span>
@@ -898,7 +904,9 @@ export const ExcelSheetView: React.FC<ExcelSheetViewProps> = ({
                             {settings.privacyMode ? '••••••' : row.balanceMillion.toLocaleString('vi-VN')}
                           </td>
                           <td className="py-2 px-2 sm:px-3 text-right font-mono font-bold text-indigo-700 whitespace-nowrap">
-                            {settings.privacyMode ? (row.annualIncomeMillion ? '••••••' : '') : (row.annualIncomeMillion ? row.annualIncomeMillion.toLocaleString('vi-VN') : '')}
+                            {row.annualIncomeMillion !== undefined && row.annualIncomeMillion !== null
+                              ? (settings.privacyMode ? '••••••' : row.annualIncomeMillion.toLocaleString('vi-VN'))
+                              : ''}
                           </td>
                         </tr>
                       );

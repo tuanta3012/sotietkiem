@@ -1,12 +1,53 @@
+# Dependencies & Build Outputs
 node_modules/
 build/
 dist/
 coverage/
-.DS_Store
-*.log
+.vite/
+
+# Release Packages & Compiled Android Binaries
 /dist-release/
 /dist-aab/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Keystores & Environment Secrets
 /keystore/*.keystore
+/keystore/*.jks
 /android/app/*.keystore
+/android/app/*.jks
 .env*
 !.env.example
+
+# AI Studio Artifacts & Chat Media Attachments (prevent bundling into APK)
+/.aistudio/
+/public/assets/
+
+# Android Generated & Local Build Files
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/local.properties
+/android/capacitor-cordova-android-plugins/
+/android/app/src/main/assets/public/
+/android/app/src/main/assets/capacitor.config.json
+/android/app/src/main/assets/capacitor.plugins.json
+/android/app/src/main/res/xml/config.xml
+
+# IDE, OS & Temporary Files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.bak
+*.swp
+/tmp/

@@ -1978,16 +1978,21 @@ export async function updateRealGoogleDriveFile(
         }
       }
 
-      const hasHistoricalAnnuals =
-        existingAnnualMap.has(2022) ||
-        existingAnnualMap.has(2023) ||
-        existingAnnualMap.has(2024) ||
-        existingAnnualMap.has(2025);
+      const currentYear = getVietnamYear();
+      const hasHistoricalAnnuals = Array.from(existingAnnualMap.keys()).some(
+        (yr) => yr < currentYear
+      );
 
       if (hasHistoricalAnnuals) {
-        // Sheet ĐÃ CÓ các năm cũ: TUYỆT ĐỐI KHÔNG GHI ĐÈ các hàng cũ!
-        // Chỉ cập nhật hoặc ghi tiếp cho các năm 2026, 2027, 2028
-        const yearsToUpdate = [2026, 2027, 2028];
+        // Sheet ĐÃ CÓ các năm cũ (< currentYear): TUYỆT ĐỐI KHÔNG GHI ĐÈ các hàng cũ!
+        // Chỉ cập nhật hoặc ghi tiếp cho năm hiện tại và các năm tương lai (>= currentYear)
+        const yearsToUpdate = Array.from(
+          new Set([
+            currentYear,
+            currentYear + 1,
+            ...annualInterestList.filter((a) => a.year >= currentYear).map((a) => a.year),
+          ])
+        ).sort((a, b) => a - b);
         let maxAnnualRow = Math.max(...Array.from(existingAnnualMap.values()), 1);
 
         yearsToUpdate.forEach((yr) => {

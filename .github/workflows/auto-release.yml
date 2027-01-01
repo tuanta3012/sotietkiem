@@ -270,6 +270,10 @@ jobs:
           echo "- Hãy đối chiếu với Firebase Console: nếu chưa có mã trên, bấm **Add fingerprint** và dán vào." >> $GITHUB_STEP_SUMMARY
 
       # 9. Biên dịch phiên bản APK Sideload (Có bật Kiểm tra cập nhật)
+      - name: Clean Unnecessary Public Assets Before Build
+        run: |
+          rm -rf public/assets android/app/src/main/assets/public/assets/aistudio
+
       - name: Build Web Assets for APK
         env:
           VITE_APP_MODE: apk
@@ -390,6 +394,19 @@ jobs:
           files: dist-release/*.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # 11b. Dọn xóa toàn bộ các bản release cũ (chỉ giữ lại duy nhất 1 bản release mới nhất)
+      - name: Cleanup Old Releases (Keep Only Latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CURRENT_TAG: v${{ steps.auto_version.outputs.NAME }}
+        run: |
+          echo "Giữ lại duy nhất bản release mới nhất: $CURRENT_TAG"
+          OLD_TAGS=$(gh release list --limit 100 --json tagName --jq ".[] | select(.tagName != \"$CURRENT_TAG\") | .tagName")
+          for TAG in $OLD_TAGS; do
+            echo "Đang xóa bản release cũ: $TAG"
+            gh release delete "$TAG" --yes --cleanup-tag || gh release delete "$TAG" --yes || echo "Không thể xóa release $TAG"
+          done
 
       # 12. Tự động cập nhật file version.json trên nhánh main
       - name: Update version.json
